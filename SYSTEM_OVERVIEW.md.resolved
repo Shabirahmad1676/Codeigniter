@@ -1,0 +1,88 @@
+# Course Management System - System Overview
+
+## Introduction
+This is a full-featured Course Management System (CMS) built with **CodeIgniter 4**, designed to facilitate online learning and teaching. It separates concerns between Students, Instructors, and Administrators using a secure, role-based architecture.
+
+## 1. System Architecture
+The application follows the **Model-View-Controller (MVC)** architectural pattern provided by CodeIgniter 4.
+
+*   **Models**: Interact with the database (MySQL).
+    *   [UserModel](file:///c:/xampp/htdocs/learn-ci4/app/Models/UserModel.php#7-47): Handles user data and authentication.
+    *   [CourseModel](file:///c:/xampp/htdocs/learn-ci4/app/Models/CourseModel.php#7-33): Manages course listings and details.
+    *   [EnrollmentModel](file:///c:/xampp/htdocs/learn-ci4/app/Models/EnrollmentModel.php#7-39): Tracks student enrollments in courses.
+    *   [LessonModel](file:///c:/xampp/htdocs/learn-ci4/app/Models/LessonModel.php#7-33): Manages content (chapters/lessons) within courses.
+*   **Views**: The user interface, built with HTML5, CSS3, and Bootstrap 5.
+    *   Uses a shared `navbar` and `footer` for consistent layout.
+    *   Specific views for `auth`, `dashboard`, `courses`, `student`, and `home`.
+*   **Controllers**: Handle logic and request processing.
+    *   [Home](file:///c:/xampp/htdocs/learn-ci4/app/Controllers/Home.php#5-15): Public landing page.
+    *   [AuthController](file:///c:/xampp/htdocs/learn-ci4/app/Controllers/AuthController.php#8-92): Registration, Login, Logout.
+    *   [CourseController](file:///c:/xampp/htdocs/learn-ci4/app/Controllers/CourseController.php#7-140): Instructor logic (Create/Edit/Delete/Show).
+    *   [StudentController](file:///c:/xampp/htdocs/learn-ci4/app/Controllers/StudentController.php#8-71): Student logic (Browse/Enroll/My Courses).
+    *   [LessonController](file:///c:/xampp/htdocs/learn-ci4/app/Controllers/LessonController.php#8-62): Managing course content.
+    *   [AdminController](file:///c:/xampp/htdocs/learn-ci4/app/Controllers/AdminController.php#7-41): User role management.
+
+## 2. User Roles & Workflows
+
+### 👤 Guest (Public)
+*   **Landing Page**: Can view the homepage (`/`) with featured courses and "Why Choose Us" sections.
+*   **Authentication**: Can Register (`/register`) as a Student or Instructor, or Login (`/login`).
+
+### 🎓 Student
+*   **Dashboard**: Sees quick links to browse or view enrolled courses.
+*   **Browse Courses**: Can view all available courses (`/courses/browse`).
+*   **Enroll**: Can enroll in a course. Prevents duplicate enrollments.
+*   **My Courses**: Sees a personal list of enrolled courses (`/my-courses`).
+*   **Learn**: Can click "Go to Course" to view the full list of lessons for that course.
+
+### 👨‍🏫 Instructor
+*   **Manage Courses**: Can view a list of their own courses (`/courses`).
+*   **Create Course**: Can add a new course with Title, Description, and Price.
+*   **Edit/Delete**: Can update or remove their existing courses.
+*   **Manage Lessons**: Can add specific lessons (Topics/Content) to their courses.
+
+### 🛡️ Admin
+*   **Super Access**: Has access to all Instructor features.
+*   **Admin Panel**: Can access a dedicated Admin Dashboard (`/admin`).
+*   **User Management**: Can view all registered users and change their roles (e.g., promote a User to Instructor or Admin).
+
+## 3. Database Schema
+
+### `users`
+*   `id` (PK), `username`, `email`, `password` (hashed), `role` (enum: admin, instructor, student), `created_at`
+
+### `courses`
+*   `id` (PK), `title`, `description`, `price`, `instructor_id` (FK -> users.id)
+
+### `enrollments`
+*   `id` (PK), `student_id` (FK -> users.id), `course_id` (FK -> courses.id), `enrolled_at`
+
+### `lessons`
+*   `id` (PK), `course_id` (FK -> courses.id), `title`, `content` (text), `order_index`
+
+## 4. Setup & Configuration
+
+### Requirements
+*   PHP 7.4+ or 8.x
+*   MySQL Database
+*   Composer (for dependency management)
+
+### Installation
+1.  **Clone/Download** the project.
+2.  **Configure Environment**:
+    *   Copy [env](file:///c:/xampp/htdocs/learn-ci4/.env) to [.env](file:///c:/xampp/htdocs/learn-ci4/.env).
+    *   Set `CI_ENVIRONMENT = development`.
+    *   Configure database credentials (`database.default.hostname`, etc.).
+3.  **Database Migration**:
+    *   Run `php spark migrate` to create all tables.
+4.  **Seed Admin User** (Optional):
+    *   Run `php spark db:seed AdminSeeder` to create a default admin (`admin@example.com` / `admin123`).
+5.  **Run Server**:
+    *   Run `php spark serve`.
+    *   Access at `http://localhost:8080`.
+
+## 5. Security Features
+*   **Password Hashing**: Uses PHP's `password_hash` (Bcrypt) for secure storage.
+*   **Auth Filter**: Middleware ([AuthFilter.php](file:///c:/xampp/htdocs/learn-ci4/app/Filters/AuthFilter.php)) protects private routes from unauthorized access.
+*   **Role Validation**: Controllers check user roles before allowing sensitive actions (e.g., only Instructors can delete courses).
+*   **CSRF Protection**: Native to CodeIgniter 4 forms.
